@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sticker QR Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f8ff;
+      color: #003366;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    button {
+      background: #004080;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0066cc;
+    }
+    .sticker {
+      display: inline-block;
+      border: 1px solid #004080;
+      padding: 15px;
+      margin: 10px;
+      border-radius: 12px;
+      width: 200px;
+      height: 240px;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    .qr {
+      margin: 10px auto;
+    }
+    @media print {
+      button, input, #controls { display: none; }
+      body { background: white; }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <h1>Sticker QR Generator</h1>
+
+  <div id="controls">
+    <input type="text" id="cNumber" placeholder="Enter C number">
+    <button onclick="addSticker()">Add Sticker</button>
+    <input type="file" id="csvFile" accept=".csv" onchange="importCSV(event)">
+    <button onclick="window.print()">🖨️ Print Stickers</button>
+  </div>
+
+  <div id="stickerArea"></div>
+
+  <script>
+    function addSticker(cNumber = null) {
+      const input = document.getElementById("cNumber");
+      const value = cNumber || input.value.trim();
+      if (!value) return alert("Enter a C number");
+
+      const container = document.createElement("div");
+      container.className = "sticker";
+
+      const title = document.createElement("div");
+      title.innerText = "C Number: " + value;
+      title.style.fontWeight = "bold";
+
+      const qrDiv = document.createElement("div");
+      qrDiv.className = "qr";
+
+      container.appendChild(title);
+      container.appendChild(qrDiv);
+
+      document.getElementById("stickerArea").appendChild(container);
+
+      new QRCode(qrDiv, {
+        text: value,
+        width: 128,
+        height: 128,
+      });
+
+      input.value = "";
+    }
+
+    function importCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = e.target.result;
+        const lines = text.split(/\r?\n/);
+        lines.forEach(line => {
+          const cNum = line.trim();
+          if (cNum) addSticker(cNum);
+        });
+      };
+      reader.readAsText(file);
+    }
+  </script>
+</body>
+</html>
